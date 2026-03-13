@@ -1,0 +1,298 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Domain</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Domain.Abstractions.IDocumentRepository">
+            <summary>
+            Persistence contract for <see cref="T:Vectra.Domain.Entities.Document"/> aggregate root CRUD operations.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.GetByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Retrieves a single document by its unique identifier.
+            </summary>
+            <returns>The document if found; otherwise <c>null</c>.</returns>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.GetByIdsAsync(System.Collections.Generic.IEnumerable{System.Guid},System.Threading.CancellationToken)">
+            <summary>
+            Retrieves multiple documents by their identifiers in a single round-trip.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.AddAsync(Vectra.Domain.Entities.Document,System.Threading.CancellationToken)">
+            <summary>
+            Persists a new document.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.AddRangeAsync(System.Collections.Generic.IEnumerable{Vectra.Domain.Entities.Document},System.Threading.CancellationToken)">
+            <summary>
+            Persists a batch of new documents.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.UpdateAsync(Vectra.Domain.Entities.Document,System.Threading.CancellationToken)">
+            <summary>
+            Updates an existing document.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.DeleteAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Deletes a document by its unique identifier.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IDocumentRepository.ExistsAsync(System.Guid,System.Threading.CancellationToken)">
+            <summary>
+            Returns <c>true</c> if a document with the given identifier exists.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Abstractions.IEmbeddingProvider">
+            <summary>
+            Contract for generating dense vector embeddings from text.
+            Implementations may call external APIs (e.g. OpenAI, Cohere) or local models.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Abstractions.IEmbeddingProvider.Dimensions">
+            <summary>
+            The fixed dimensionality of vectors produced by this provider.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IEmbeddingProvider.GenerateEmbeddingAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Generates a single embedding vector for the given text.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IEmbeddingProvider.GenerateEmbeddingsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <summary>
+            Generates embeddings for a batch of texts in a single call, preserving input order.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Abstractions.IUnitOfWork">
+            <summary>
+            Coordinates the persistence of changes made across one or more repositories
+            within a single transactional boundary.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IUnitOfWork.SaveChangesAsync(System.Threading.CancellationToken)">
+            <summary>
+            Flushes all pending changes to the underlying data store.
+            </summary>
+            <returns>The number of state entries written.</returns>
+        </member>
+        <member name="T:Vectra.Domain.Abstractions.IVectorSearchRepository">
+            <summary>
+            Persistence contract for vector similarity search operations against the document store.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IVectorSearchRepository.SearchByVectorAsync(System.Single[],System.Int32,Vectra.Domain.Enums.DistanceMetric,System.Threading.CancellationToken)">
+            <summary>
+            Performs a pure semantic search by comparing the query vector against stored embeddings.
+            </summary>
+            <param name="queryVector">The embedding of the search query.</param>
+            <param name="topK">Maximum number of results to return.</param>
+            <param name="metric">The distance function used to rank results.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>Documents ordered by descending similarity, paired with their scores.</returns>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IVectorSearchRepository.HybridSearchAsync(System.Single[],System.String,System.Int32,System.Double,System.Threading.CancellationToken)">
+            <summary>
+            Performs a hybrid search combining vector similarity with keyword matching.
+            </summary>
+            <param name="queryVector">The embedding of the search query.</param>
+            <param name="keyword">The keyword or phrase used for full-text matching.</param>
+            <param name="topK">Maximum number of results to return.</param>
+            <param name="semanticWeight">
+            Weight given to the semantic (vector) component in the range [0, 1].
+            The keyword component receives a weight of <c>1 - semanticWeight</c>.
+            </param>
+            <param name="ct">Cancellation token.</param>
+        </member>
+        <member name="M:Vectra.Domain.Abstractions.IVectorSearchRepository.FindSimilarAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Finds documents most similar to an existing document identified by <paramref name="documentId"/>.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Entities.Document">
+            <summary>
+            Represents a document stored in the vector database, optionally chunked
+            from a larger parent document.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.Document.Embedding">
+            <summary>
+            The dense vector embedding produced by an <see cref="T:Vectra.Domain.Abstractions.IEmbeddingProvider"/>.
+            Null when the document has not yet been embedded.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.Document.Source">
+            <summary>
+            An optional URI or label identifying where this document originated.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.Document.Metadata">
+            <summary>
+            Arbitrary key-value metadata attached to the document (e.g. author, language, tags).
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.Document.ChunkIndex">
+            <summary>
+            When a document is split into chunks, this indicates the zero-based position of the chunk.
+            Null for non-chunked documents.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.Document.ParentDocumentId">
+            <summary>
+            References the original document this chunk was derived from.
+            Null for root (non-chunked) documents.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Entities.SearchQuery">
+            <summary>
+            Audit record capturing a search operation performed against the vector store.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.QueryText">
+            <summary>
+            The raw text query submitted by the caller.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.QueryEmbedding">
+            <summary>
+            The embedding vector generated from <see cref="P:Vectra.Domain.Entities.SearchQuery.QueryText"/>.
+            Null when the search type does not require an embedding (e.g. keyword-only).
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.SearchType">
+            <summary>
+            The type of search that was executed.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.TopK">
+            <summary>
+            The maximum number of results requested.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.ResultCount">
+            <summary>
+            The actual number of results returned.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.Entities.SearchQuery.DurationMs">
+            <summary>
+            Wall-clock duration of the search in milliseconds.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Enums.DistanceMetric">
+            <summary>
+            Distance functions used to measure similarity between embedding vectors.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.DistanceMetric.Cosine">
+            <summary>
+            Cosine similarity (1 - cosine distance). Best for normalized embeddings.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.DistanceMetric.L2">
+            <summary>
+            Euclidean (L2) distance. Suitable when vector magnitude carries meaning.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.DistanceMetric.InnerProduct">
+            <summary>
+            Inner (dot) product. Preferred when vectors are already normalized and speed is critical.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.Enums.SearchType">
+            <summary>
+            Defines the type of search operation executed against the vector store.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.SearchType.Semantic">
+            <summary>
+            Pure vector-based semantic search using embedding similarity.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.SearchType.Hybrid">
+            <summary>
+            Combined vector and keyword search with configurable weighting.
+            </summary>
+        </member>
+        <member name="F:Vectra.Domain.Enums.SearchType.Similar">
+            <summary>
+            Find documents similar to an existing document by its identifier.
+            </summary>
+        </member>
+        <member name="T:Vectra.Domain.ValueObjects.EmbeddingVector">
+            <summary>
+            Immutable value object wrapping a dense embedding vector and providing
+            common vector operations used during similarity search.
+            </summary>
+            <param name="Values">The raw floating-point vector produced by an embedding model.</param>
+        </member>
+        <member name="M:Vectra.Domain.ValueObjects.EmbeddingVector.#ctor(System.Single[])">
+            <summary>
+            Immutable value object wrapping a dense embedding vector and providing
+            common vector operations used during similarity search.
+            </summary>
+            <param name="Values">The raw floating-point vector produced by an embedding model.</param>
+        </member>
+        <member name="P:Vectra.Domain.ValueObjects.EmbeddingVector.Values">
+            <summary>The raw floating-point vector produced by an embedding model.</summary>
+        </member>
+        <member name="P:Vectra.Domain.ValueObjects.EmbeddingVector.Dimension">
+            <summary>
+            The dimensionality (length) of the embedding vector.
+            </summary>
+        </member>
+        <member name="M:Vectra.Domain.ValueObjects.EmbeddingVector.CosineSimilarity(System.Single[],System.Single[])">
+            <summary>
+            Computes the cosine similarity between two float arrays.
+            </summary>
+            <returns>
+            A value in the range [-1, 1] where 1 means identical direction,
+            0 means orthogonal, and -1 means opposite direction.
+            Returns 0 when either vector has zero magnitude.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when either argument is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when the vectors have different lengths.</exception>
+        </member>
+        <member name="T:Vectra.Domain.ValueObjects.SimilarityScore">
+            <summary>
+            Immutable value object representing a ranked similarity result for a document.
+            </summary>
+            <param name="DocumentId">The identifier of the matched document.</param>
+            <param name="Score">
+            Normalized similarity score in the range [0, 1] where 1 indicates a perfect match.
+            </param>
+            <param name="Rank">One-based position in the result set.</param>
+        </member>
+        <member name="M:Vectra.Domain.ValueObjects.SimilarityScore.#ctor(System.Guid,System.Double,System.Int32)">
+            <summary>
+            Immutable value object representing a ranked similarity result for a document.
+            </summary>
+            <param name="DocumentId">The identifier of the matched document.</param>
+            <param name="Score">
+            Normalized similarity score in the range [0, 1] where 1 indicates a perfect match.
+            </param>
+            <param name="Rank">One-based position in the result set.</param>
+        </member>
+        <member name="P:Vectra.Domain.ValueObjects.SimilarityScore.DocumentId">
+            <summary>The identifier of the matched document.</summary>
+        </member>
+        <member name="P:Vectra.Domain.ValueObjects.SimilarityScore.Score">
+            <summary>
+            Normalized similarity score in the range [0, 1] where 1 indicates a perfect match.
+            </summary>
+        </member>
+        <member name="P:Vectra.Domain.ValueObjects.SimilarityScore.Rank">
+            <summary>One-based position in the result set.</summary>
+        </member>
+        <member name="M:Vectra.Domain.ValueObjects.SimilarityScore.Create(System.Guid,System.Double,System.Int32)">
+            <summary>
+            Creates a validated <see cref="T:Vectra.Domain.ValueObjects.SimilarityScore"/>.
+            </summary>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when <paramref name="score"/> is outside [0, 1] or <paramref name="rank"/> is less than 1.
+            </exception>
+        </member>
+    </members>
+</doc>

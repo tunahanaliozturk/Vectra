@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Persistence</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Persistence.Configurations.DocumentConfiguration">
+            <summary>
+            EF Core configuration for the <see cref="T:Vectra.Domain.Entities.Document"/> entity.
+            Maps to the "documents" table with pgvector embedding column and full-text search support.
+            </summary>
+        </member>
+        <member name="T:Vectra.Persistence.Configurations.SearchQueryConfiguration">
+            <summary>
+            EF Core configuration for the <see cref="T:Vectra.Domain.Entities.SearchQuery"/> audit entity.
+            </summary>
+        </member>
+        <member name="T:Vectra.Persistence.DependencyInjection">
+            <summary>
+            Registers persistence-layer services (DbContext, repositories, unit of work) into the DI container.
+            </summary>
+        </member>
+        <member name="M:Vectra.Persistence.DependencyInjection.AddPersistence(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds the Vectra persistence layer to the service collection.
+            </summary>
+            <param name="services">The service collection to configure.</param>
+            <param name="configuration">Application configuration containing connection strings.</param>
+            <returns>The same <see cref="T:Microsoft.Extensions.DependencyInjection.IServiceCollection"/> for chaining.</returns>
+        </member>
+        <member name="T:Vectra.Persistence.Repositories.DocumentRepository">
+            <summary>
+            EF Core implementation of <see cref="T:Vectra.Domain.Abstractions.IDocumentRepository"/> providing
+            standard CRUD operations against the documents table.
+            </summary>
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.GetByIdAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.GetByIdsAsync(System.Collections.Generic.IEnumerable{System.Guid},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.AddAsync(Vectra.Domain.Entities.Document,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.AddRangeAsync(System.Collections.Generic.IEnumerable{Vectra.Domain.Entities.Document},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.UpdateAsync(Vectra.Domain.Entities.Document,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.DeleteAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.DocumentRepository.ExistsAsync(System.Guid,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Vectra.Persistence.Repositories.VectorSearchRepository">
+            <summary>
+            Implements vector similarity search operations against PostgreSQL with pgvector.
+            Uses raw SQL to leverage pgvector distance operators that EF Core cannot express via LINQ.
+            </summary>
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.VectorSearchRepository.SearchByVectorAsync(System.Single[],System.Int32,Vectra.Domain.Enums.DistanceMetric,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.VectorSearchRepository.HybridSearchAsync(System.Single[],System.String,System.Int32,System.Double,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.VectorSearchRepository.FindSimilarAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.VectorSearchRepository.GetDistanceConfig(Vectra.Domain.Enums.DistanceMetric)">
+            <summary>
+            Returns the pgvector distance operator and a function to convert raw distance to a similarity score.
+            </summary>
+        </member>
+        <member name="M:Vectra.Persistence.Repositories.VectorSearchRepository.MapDocument(System.Data.Common.DbDataReader)">
+            <summary>
+            Maps a <see cref="T:System.Data.Common.DbDataReader"/> row to a <see cref="T:Vectra.Domain.Entities.Document"/> entity.
+            </summary>
+        </member>
+        <member name="T:Vectra.Persistence.VectraDbContext">
+            <summary>
+            Entity Framework Core database context for the Vectra vector search engine.
+            Configures pgvector extension and acts as the <see cref="T:Vectra.Domain.Abstractions.IUnitOfWork"/> implementation.
+            </summary>
+        </member>
+        <member name="M:Vectra.Persistence.VectraDbContext.Vectra#Domain#Abstractions#IUnitOfWork#SaveChangesAsync(System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

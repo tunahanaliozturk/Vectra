@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Api</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Api.Endpoints.DocumentEndpoints">
+            <summary>
+            Maps document management endpoints for indexing and deleting documents.
+            </summary>
+        </member>
+        <member name="T:Vectra.Api.Endpoints.DocumentEndpoints.IndexDocumentRequest">
+            <summary>
+            Request body for indexing a single document.
+            </summary>
+        </member>
+        <member name="M:Vectra.Api.Endpoints.DocumentEndpoints.IndexDocumentRequest.#ctor(System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Request body for indexing a single document.
+            </summary>
+        </member>
+        <member name="T:Vectra.Api.Endpoints.DocumentEndpoints.IndexDocumentBatchRequest">
+            <summary>
+            Request body for indexing a batch of documents.
+            </summary>
+        </member>
+        <member name="M:Vectra.Api.Endpoints.DocumentEndpoints.IndexDocumentBatchRequest.#ctor(System.Collections.Generic.IReadOnlyList{Vectra.Api.Endpoints.DocumentEndpoints.IndexDocumentRequest})">
+            <summary>
+            Request body for indexing a batch of documents.
+            </summary>
+        </member>
+        <member name="M:Vectra.Api.Endpoints.DocumentEndpoints.MapDocumentEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)">
+            <summary>
+            Registers document endpoints under /api/documents.
+            </summary>
+        </member>
+        <member name="T:Vectra.Api.Endpoints.SearchEndpoints">
+            <summary>
+            Maps search endpoints for semantic, hybrid, and similar-document queries.
+            </summary>
+        </member>
+        <member name="T:Vectra.Api.Endpoints.SearchEndpoints.SimilarDocumentsRequest">
+            <summary>
+            Request body for finding documents similar to an existing document.
+            </summary>
+        </member>
+        <member name="M:Vectra.Api.Endpoints.SearchEndpoints.SimilarDocumentsRequest.#ctor(System.Guid,System.Int32)">
+            <summary>
+            Request body for finding documents similar to an existing document.
+            </summary>
+        </member>
+        <member name="M:Vectra.Api.Endpoints.SearchEndpoints.MapSearchEndpoints(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder)">
+            <summary>
+            Registers search endpoints under /api/search.
+            </summary>
+        </member>
+        <member name="T:Vectra.Api.Middleware.ExceptionHandlingMiddleware">
+            <summary>
+            Catches unhandled exceptions and returns a consistent <see cref="T:Microsoft.AspNetCore.Mvc.ProblemDetails"/> response.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+    </members>
+</doc>

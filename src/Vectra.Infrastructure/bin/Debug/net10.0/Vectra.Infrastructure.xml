@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Infrastructure</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Infrastructure.Caching.CachedEmbeddingProvider">
+            <summary>
+            Decorator that caches embedding results in an <see cref="T:Microsoft.Extensions.Caching.Memory.IMemoryCache"/>.
+            Each text is hashed with SHA-256 to produce a stable, fixed-length cache key.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Caching.CachedEmbeddingProvider.Dimensions">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Caching.CachedEmbeddingProvider.GenerateEmbeddingAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Caching.CachedEmbeddingProvider.GenerateEmbeddingsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Vectra.Infrastructure.Caching.CacheOptions">
+            <summary>
+            Configuration options for infrastructure-level caching.
+            Bound from the "Cache" configuration section.
+            </summary>
+        </member>
+        <member name="F:Vectra.Infrastructure.Caching.CacheOptions.SectionName">
+            <summary>
+            The configuration section key.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Caching.CacheOptions.EmbeddingCacheDurationMinutes">
+            <summary>
+            How long embedding results are cached, in minutes.
+            </summary>
+        </member>
+        <member name="T:Vectra.Infrastructure.DependencyInjection">
+            <summary>
+            Registers Infrastructure layer services into the DI container.
+            </summary>
+        </member>
+        <member name="M:Vectra.Infrastructure.DependencyInjection.AddInfrastructure(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Adds infrastructure services — embedding providers, caching, HTTP clients — to the
+            service collection, configured from the supplied <paramref name="configuration"/>.
+            </summary>
+        </member>
+        <member name="T:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions">
+            <summary>
+            Configuration options for the embedding provider.
+            Bound from the "Embedding" configuration section.
+            </summary>
+        </member>
+        <member name="F:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.SectionName">
+            <summary>
+            The configuration section key.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.Provider">
+            <summary>
+            Which provider to use: "openai" or "local".
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.ApiKey">
+            <summary>
+            API key for the remote embedding provider.
+            Required when <see cref="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.Provider"/> is "openai".
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.ModelName">
+            <summary>
+            Model identifier (e.g. "text-embedding-3-small", "text-embedding-3-large").
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.Dimensions">
+            <summary>
+            The dimensionality of the embedding vectors produced.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.BaseUrl">
+            <summary>
+            Optional base URL override. When null, defaults to the provider's standard endpoint.
+            Useful for proxies or Azure OpenAI deployments.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.EmbeddingProviderOptions.MaxBatchSize">
+            <summary>
+            Maximum number of texts to send in a single API batch request.
+            </summary>
+        </member>
+        <member name="T:Vectra.Infrastructure.Embeddings.LocalEmbeddingProvider">
+            <summary>
+            A fake embedding provider for local development and testing.
+            Generates deterministic pseudo-random vectors based on the SHA-256 hash of the input text,
+            so identical inputs always produce identical embeddings.
+            </summary>
+            <remarks>
+            This provider does NOT produce semantically meaningful embeddings.
+            It is intended solely for integration testing and offline development
+            where an external API key is unavailable.
+            </remarks>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.LocalEmbeddingProvider.Dimensions">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Embeddings.LocalEmbeddingProvider.GenerateEmbeddingAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Embeddings.LocalEmbeddingProvider.GenerateEmbeddingsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Embeddings.LocalEmbeddingProvider.GenerateDeterministicVector(System.String)">
+            <summary>
+            Produces a deterministic unit-length vector from the text's SHA-256 hash.
+            The hash bytes seed a simple linear congruential generator so we can fill
+            arbitrarily many dimensions while remaining reproducible.
+            </summary>
+        </member>
+        <member name="T:Vectra.Infrastructure.Embeddings.OpenAIEmbeddingProvider">
+            <summary>
+            Generates embeddings via the OpenAI-compatible /v1/embeddings endpoint.
+            </summary>
+        </member>
+        <member name="P:Vectra.Infrastructure.Embeddings.OpenAIEmbeddingProvider.Dimensions">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Embeddings.OpenAIEmbeddingProvider.GenerateEmbeddingAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Vectra.Infrastructure.Embeddings.OpenAIEmbeddingProvider.GenerateEmbeddingsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Vectra.Infrastructure.Text.TextChunker">
+            <summary>
+            Splits text into overlapping chunks that respect sentence boundaries where possible.
+            Used by the indexing pipeline to prepare documents for embedding generation.
+            </summary>
+        </member>
+        <member name="M:Vectra.Infrastructure.Text.TextChunker.ChunkText(System.String,System.Int32,System.Int32)">
+            <summary>
+            Splits <paramref name="text"/> into chunks of at most <paramref name="maxChunkSize"/>
+            characters with <paramref name="overlap"/> characters of overlap between consecutive chunks.
+            The splitter tries to break on sentence boundaries (., !, ?) when a boundary falls
+            within the last 20% of the chunk window. If no sentence boundary is found, the
+            splitter falls back to the nearest whitespace, and finally to a hard cut.
+            </summary>
+            <param name="text">The input text to chunk.</param>
+            <param name="maxChunkSize">Maximum number of characters per chunk.</param>
+            <param name="overlap">
+            Number of characters from the end of the previous chunk to repeat at the start
+            of the next chunk. Must be less than <paramref name="maxChunkSize"/>.
+            </param>
+            <returns>An ordered, read-only list of text chunks.</returns>
+        </member>
+        <member name="M:Vectra.Infrastructure.Text.TextChunker.FindBestBreakPoint(System.String,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Finds the best position to break text at, preferring sentence boundaries,
+            then whitespace, then a hard cut.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Vectra.Application\Vectra.Application.csproj" />
+    <ProjectReference Include="..\Vectra.Infrastructure\Vectra.Infrastructure.csproj" />
+    <ProjectReference Include="..\Vectra.Persistence\Vectra.Persistence.csproj" />
+    <ProjectReference Include="..\Vectra.Vector\Vectra.Vector.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+</Project>

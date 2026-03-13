@@ -1,0 +1,144 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Application</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Application.Commands.DeleteDocumentCommand">
+            <summary>
+            Deletes a document by its identifier.
+            Returns <c>true</c> if the document existed and was deleted; <c>false</c> otherwise.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Commands.DeleteDocumentCommand.#ctor(System.Guid)">
+            <summary>
+            Deletes a document by its identifier.
+            Returns <c>true</c> if the document existed and was deleted; <c>false</c> otherwise.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Commands.IndexDocumentBatchCommand">
+            <summary>
+            Indexes a batch of documents in a single operation, generating embeddings in bulk.
+            Returns the list of newly created document identifiers in input order.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Commands.IndexDocumentBatchCommand.#ctor(System.Collections.Generic.IReadOnlyList{Vectra.Application.Commands.IndexDocumentBatchCommand.Item})">
+            <summary>
+            Indexes a batch of documents in a single operation, generating embeddings in bulk.
+            Returns the list of newly created document identifiers in input order.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Commands.IndexDocumentBatchCommand.Item">
+            <summary>
+            Represents a single document to be indexed within a batch.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Commands.IndexDocumentBatchCommand.Item.#ctor(System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Represents a single document to be indexed within a batch.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Commands.IndexDocumentCommand">
+            <summary>
+            Indexes a single document by generating its embedding and persisting it to the store.
+            Returns the newly created document's identifier.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Commands.IndexDocumentCommand.#ctor(System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String})">
+            <summary>
+            Indexes a single document by generating its embedding and persisting it to the store.
+            Returns the newly created document's identifier.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.DependencyInjection">
+            <summary>
+            Registers Application layer services into the DI container.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DependencyInjection.AddApplication(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds MediatR handlers and Application layer services to the service collection.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.DTOs.DocumentDto">
+            <summary>
+            Read-only projection of a <see cref="T:Vectra.Domain.Entities.Document"/> for API consumers.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.DocumentDto.#ctor(System.Guid,System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.DateTime,System.Boolean,System.Nullable{System.Int32},System.Nullable{System.Guid})">
+            <summary>
+            Read-only projection of a <see cref="T:Vectra.Domain.Entities.Document"/> for API consumers.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.DocumentDto.FromEntity(Vectra.Domain.Entities.Document)">
+            <summary>
+            Maps a domain <see cref="T:Vectra.Domain.Entities.Document"/> entity to a <see cref="T:Vectra.Application.DTOs.DocumentDto"/>.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.DTOs.HybridSearchRequestDto">
+            <summary>
+            Parameters for a hybrid search combining semantic similarity and keyword matching.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.HybridSearchRequestDto.#ctor(System.String,System.String,System.Int32,System.Double)">
+            <summary>
+            Parameters for a hybrid search combining semantic similarity and keyword matching.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.DTOs.SearchRequestDto">
+            <summary>
+            Parameters for a semantic (vector-only) search request.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.SearchRequestDto.#ctor(System.String,System.Int32,Vectra.Domain.Enums.DistanceMetric)">
+            <summary>
+            Parameters for a semantic (vector-only) search request.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.DTOs.SearchResultDto">
+            <summary>
+            A single search result containing the matched document's key fields and its relevance score.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.SearchResultDto.#ctor(System.Guid,System.String,System.String,System.Double,System.Int32)">
+            <summary>
+            A single search result containing the matched document's key fields and its relevance score.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.DTOs.SearchResultDto.FromTuple(System.ValueTuple{Vectra.Domain.Entities.Document,System.Double},System.Int32)">
+            <summary>
+            Creates a <see cref="T:Vectra.Application.DTOs.SearchResultDto"/> from the repository tuple and a one-based rank.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Queries.HybridSearchQuery">
+            <summary>
+            Performs a hybrid search combining semantic similarity with keyword matching.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Queries.HybridSearchQuery.#ctor(System.String,System.String,System.Int32,System.Double)">
+            <summary>
+            Performs a hybrid search combining semantic similarity with keyword matching.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Queries.SemanticSearchQuery">
+            <summary>
+            Performs a pure semantic (vector) search against the document store.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Queries.SemanticSearchQuery.#ctor(System.String,System.Int32,Vectra.Domain.Enums.DistanceMetric)">
+            <summary>
+            Performs a pure semantic (vector) search against the document store.
+            </summary>
+        </member>
+        <member name="T:Vectra.Application.Queries.SimilarDocumentsQuery">
+            <summary>
+            Finds documents most similar to an existing document identified by its ID.
+            </summary>
+        </member>
+        <member name="M:Vectra.Application.Queries.SimilarDocumentsQuery.#ctor(System.Guid,System.Int32)">
+            <summary>
+            Finds documents most similar to an existing document identified by its ID.
+            </summary>
+        </member>
+    </members>
+</doc>

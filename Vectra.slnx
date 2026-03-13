@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Vectra.Api/Vectra.Api.csproj" />
+    <Project Path="src/Vectra.Application/Vectra.Application.csproj" />
+    <Project Path="src/Vectra.Domain/Vectra.Domain.csproj" />
+    <Project Path="src/Vectra.Infrastructure/Vectra.Infrastructure.csproj" />
+    <Project Path="src/Vectra.Persistence/Vectra.Persistence.csproj" />
+    <Project Path="src/Vectra.Vector/Vectra.Vector.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Vectra.Tests.Integration/Vectra.Tests.Integration.csproj" />
+    <Project Path="tests/Vectra.Tests.Unit/Vectra.Tests.Unit.csproj" />
+  </Folder>
+</Solution>

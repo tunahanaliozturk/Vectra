@@ -1,0 +1,194 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Vector</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Vector.DependencyInjection">
+            <summary>
+            Registers Vector layer services into the DI container.
+            </summary>
+        </member>
+        <member name="M:Vectra.Vector.DependencyInjection.AddVector(Microsoft.Extensions.DependencyInjection.IServiceCollection)">
+            <summary>
+            Adds the vector indexing, search orchestration, and reranking services
+            to the service collection.
+            </summary>
+            <remarks>
+            Requires <c>IEmbeddingProvider</c>, <c>IDocumentRepository</c>,
+            <c>IVectorSearchRepository</c>, and <c>IUnitOfWork</c> to be registered
+            by the Infrastructure and Persistence layers.
+            </remarks>
+        </member>
+        <member name="T:Vectra.Vector.Indexing.DocumentIndexingService">
+            <summary>
+            Orchestrates the document indexing pipeline: text chunking, embedding generation,
+            and persistence. This is the primary entry point for ingesting documents into
+            the vector store.
+            </summary>
+        </member>
+        <member name="M:Vectra.Vector.Indexing.DocumentIndexingService.IndexAsync(System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Threading.CancellationToken)">
+            <summary>
+            Indexes a single document by generating its embedding and persisting it.
+            </summary>
+            <param name="title">The document title.</param>
+            <param name="content">The full text content to embed.</param>
+            <param name="source">Optional origin URI or label.</param>
+            <param name="metadata">Optional key-value metadata.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>The unique identifier of the newly created document.</returns>
+            <exception cref="T:System.ArgumentException">Thrown when <paramref name="content"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:Vectra.Vector.Indexing.DocumentIndexingService.IndexWithChunkingAsync(System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String},System.Int32,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Indexes a document by splitting it into overlapping chunks, generating embeddings
+            for each chunk in batch, and persisting a parent document with its child chunks.
+            </summary>
+            <param name="title">The document title.</param>
+            <param name="content">The full text content to chunk and embed.</param>
+            <param name="source">Optional origin URI or label.</param>
+            <param name="metadata">Optional key-value metadata (applied to parent and all chunks).</param>
+            <param name="chunkSize">Maximum characters per chunk.</param>
+            <param name="overlap">Number of overlapping characters between consecutive chunks.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>
+            An ordered list of document identifiers: the parent document ID at index 0,
+            followed by chunk document IDs in chunk order.
+            </returns>
+            <exception cref="T:System.ArgumentException">Thrown when <paramref name="content"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:Vectra.Vector.Indexing.DocumentIndexingService.BatchIndexAsync(System.Collections.Generic.IReadOnlyList{System.ValueTuple{System.String,System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String}}},System.Threading.CancellationToken)">
+            <summary>
+            Indexes multiple documents in batch by generating all embeddings in a single call
+            and persisting them together.
+            </summary>
+            <param name="items">The documents to index.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>An ordered list of document identifiers matching the input order.</returns>
+            <exception cref="T:System.ArgumentNullException">Thrown when <paramref name="items"/> is null.</exception>
+            <exception cref="T:System.ArgumentException">Thrown when any item has null or whitespace content.</exception>
+        </member>
+        <member name="T:Vectra.Vector.Reranking.IReranker">
+            <summary>
+            Contract for reranking a set of search results based on relevance to the original query.
+            Implementations may apply cross-encoder models, reciprocal rank fusion,
+            or other scoring strategies to improve result ordering.
+            </summary>
+        </member>
+        <member name="M:Vectra.Vector.Reranking.IReranker.RerankAsync(System.String,System.Collections.Generic.IReadOnlyList{Vectra.Vector.Search.SearchResult},System.Threading.CancellationToken)">
+            <summary>
+            Reranks the provided search results and returns them in the new order
+            with updated <see cref="P:Vectra.Vector.Search.SearchResult.Score"/> and <see cref="P:Vectra.Vector.Search.SearchResult.Rank"/> values.
+            </summary>
+            <param name="query">The original user query used for relevance scoring.</param>
+            <param name="results">The initial result set to rerank.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>A reranked, read-only list of search results.</returns>
+        </member>
+        <member name="T:Vectra.Vector.Reranking.ScoreBasedReranker">
+            <summary>
+            A baseline reranker that normalizes scores to the [0, 1] range using min-max scaling
+            and re-sorts results by descending normalized score. Serves as the default implementation
+            and a placeholder for more sophisticated strategies (e.g. cross-encoder models).
+            </summary>
+        </member>
+        <member name="M:Vectra.Vector.Reranking.ScoreBasedReranker.RerankAsync(System.String,System.Collections.Generic.IReadOnlyList{Vectra.Vector.Search.SearchResult},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="T:Vectra.Vector.Search.SearchOrchestrator">
+            <summary>
+            High-level search orchestrator that coordinates embedding generation with
+            vector search repository operations and maps raw results into <see cref="T:Vectra.Vector.Search.SearchResult"/> records.
+            </summary>
+        </member>
+        <member name="M:Vectra.Vector.Search.SearchOrchestrator.SemanticSearchAsync(System.String,System.Int32,Vectra.Domain.Enums.DistanceMetric,System.Threading.CancellationToken)">
+            <summary>
+            Performs a pure semantic search: embeds the query, then retrieves the top-K
+            most similar documents using the specified distance metric.
+            </summary>
+            <param name="query">The natural language search query.</param>
+            <param name="topK">Maximum number of results to return.</param>
+            <param name="metric">The distance function used to rank results.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>Search results ordered by descending relevance.</returns>
+        </member>
+        <member name="M:Vectra.Vector.Search.SearchOrchestrator.HybridSearchAsync(System.String,System.String,System.Int32,System.Double,System.Threading.CancellationToken)">
+            <summary>
+            Performs a hybrid search that combines vector similarity with keyword matching.
+            </summary>
+            <param name="query">The natural language search query (used for embedding generation).</param>
+            <param name="keyword">The keyword or phrase used for full-text matching.</param>
+            <param name="topK">Maximum number of results to return.</param>
+            <param name="semanticWeight">
+            Weight given to the semantic component in [0, 1]. The keyword component receives 1 - semanticWeight.
+            </param>
+            <param name="ct">Cancellation token.</param>
+            <returns>Search results ordered by combined relevance.</returns>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            Thrown when <paramref name="semanticWeight"/> is outside [0, 1].
+            </exception>
+        </member>
+        <member name="M:Vectra.Vector.Search.SearchOrchestrator.SimilarDocumentsAsync(System.Guid,System.Int32,System.Threading.CancellationToken)">
+            <summary>
+            Finds documents that are most similar to an existing document identified by its ID.
+            Delegates directly to the repository without needing to generate a new embedding.
+            </summary>
+            <param name="documentId">The identifier of the reference document.</param>
+            <param name="topK">Maximum number of similar documents to return.</param>
+            <param name="ct">Cancellation token.</param>
+            <returns>Similar documents ordered by descending relevance.</returns>
+        </member>
+        <member name="M:Vectra.Vector.Search.SearchOrchestrator.MapToSearchResults(System.Collections.Generic.IReadOnlyList{System.ValueTuple{Vectra.Domain.Entities.Document,System.Double}})">
+            <summary>
+            Maps raw repository results to <see cref="T:Vectra.Vector.Search.SearchResult"/> records with one-based ranking.
+            </summary>
+        </member>
+        <member name="T:Vectra.Vector.Search.SearchResult">
+            <summary>
+            Represents a single result returned from a vector search operation,
+            containing the matched document's identity, content, and relevance scoring.
+            </summary>
+            <param name="DocumentId">The unique identifier of the matched document.</param>
+            <param name="Title">The document title.</param>
+            <param name="Content">The document content (or chunk content).</param>
+            <param name="Score">The relevance score assigned by the search or reranking step.</param>
+            <param name="Rank">One-based position in the result set.</param>
+            <param name="Source">Optional origin URI or label of the document.</param>
+            <param name="Metadata">Arbitrary key-value metadata attached to the document.</param>
+        </member>
+        <member name="M:Vectra.Vector.Search.SearchResult.#ctor(System.Guid,System.String,System.String,System.Double,System.Int32,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            Represents a single result returned from a vector search operation,
+            containing the matched document's identity, content, and relevance scoring.
+            </summary>
+            <param name="DocumentId">The unique identifier of the matched document.</param>
+            <param name="Title">The document title.</param>
+            <param name="Content">The document content (or chunk content).</param>
+            <param name="Score">The relevance score assigned by the search or reranking step.</param>
+            <param name="Rank">One-based position in the result set.</param>
+            <param name="Source">Optional origin URI or label of the document.</param>
+            <param name="Metadata">Arbitrary key-value metadata attached to the document.</param>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.DocumentId">
+            <summary>The unique identifier of the matched document.</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Title">
+            <summary>The document title.</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Content">
+            <summary>The document content (or chunk content).</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Score">
+            <summary>The relevance score assigned by the search or reranking step.</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Rank">
+            <summary>One-based position in the result set.</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Source">
+            <summary>Optional origin URI or label of the document.</summary>
+        </member>
+        <member name="P:Vectra.Vector.Search.SearchResult.Metadata">
+            <summary>Arbitrary key-value metadata attached to the document.</summary>
+        </member>
+    </members>
+</doc>

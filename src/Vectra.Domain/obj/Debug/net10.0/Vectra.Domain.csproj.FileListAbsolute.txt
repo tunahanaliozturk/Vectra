@@ -1,0 +1,13 @@
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\bin\Debug\net10.0\Vectra.Domain.deps.json
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\bin\Debug\net10.0\Vectra.Domain.dll
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\bin\Debug\net10.0\Vectra.Domain.pdb
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.AssemblyInfoInputs.cache
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.AssemblyInfo.cs
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.dll
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\refint\Vectra.Domain.dll
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.pdb
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\ref\Vectra.Domain.dll
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\bin\Debug\net10.0\Vectra.Domain.xml
+C:\Users\Tunahan Ali Ozturk\OneDrive - PEAKUP\Desktop\Vectra\src\Vectra.Domain\obj\Debug\net10.0\Vectra.Domain.xml

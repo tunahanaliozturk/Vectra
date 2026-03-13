@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Vectra.Tests.Integration</name>
+    </assembly>
+    <members>
+        <member name="T:Vectra.Tests.Integration.Api.ApiIntegrationTests">
+            <summary>
+            End-to-end tests that exercise the Vectra HTTP API through a real
+            in-process server backed by a PostgreSQL + pgvector Testcontainer.
+            </summary>
+        </member>
+        <member name="M:Vectra.Tests.Integration.Api.ApiIntegrationTests.IndexDocumentAsync(System.String,System.String)">
+            <summary>
+            Indexes a document via the API and returns its new identifier.
+            </summary>
+        </member>
+        <member name="T:Vectra.Tests.Integration.Api.VectraWebApplicationFactory">
+            <summary>
+            A customised <see cref="T:Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory`1"/> that replaces the
+            real PostgreSQL connection string with the Testcontainer one and forces
+            the "local" (hash-based) embedding provider so no external API key is needed.
+            </summary>
+        </member>
+        <member name="T:Vectra.Tests.Integration.Infrastructure.PostgresContainerFixture">
+            <summary>
+            xUnit collection fixture that starts a single PostgreSQL + pgvector container
+            and creates the Vectra schema via EF Core EnsureCreated.
+            All tests that belong to <see cref="T:Vectra.Tests.Integration.Infrastructure.PostgresCollection"/> share
+            this container for the lifetime of the test run.
+            </summary>
+        </member>
+        <member name="P:Vectra.Tests.Integration.Infrastructure.PostgresContainerFixture.ConnectionString">
+            <summary>
+            The ADO.NET connection string that points to the running container.
+            Available after <see cref="M:Vectra.Tests.Integration.Infrastructure.PostgresContainerFixture.InitializeAsync"/> completes.
+            </summary>
+        </member>
+        <member name="T:Vectra.Tests.Integration.Infrastructure.PostgresCollection">
+            <summary>
+            xUnit collection definition.  All test classes decorated with
+            <c>[Collection(nameof(PostgresCollection))]</c> share a single
+            <see cref="T:Vectra.Tests.Integration.Infrastructure.PostgresContainerFixture"/> instance.
+            </summary>
+        </member>
+    </members>
+</doc>
